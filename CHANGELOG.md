@@ -585,11 +585,24 @@ tool arguments until they reconnect, so an open editor session does not offer
   interrupt that arrives while it runs a finalizer, and that a second Ctrl-C then ends the
   wait. #441.
 
-## [npm Unreleased]
+## [npm 0.2.0] — 2026-12-19
 
 The npm package versions independently of the Python one and ships on an `npm-v*` tag
-(`docs/RELEASING.md`, *The npm train*). These changes reach `npx memvara` with the next npm
-release, not with the next wheel.
+(`docs/RELEASING.md`, *The npm train*). This is the first npm release since 0.1.1 on
+2026-08-26. It is a minor release because `require("memvara")` stops working; running the
+`memvara` command does not change.
+
+### Changed
+
+- **The package no longer has a `main` module.** The `index.js` and `index.d.ts` that
+  returned an object saying the package is a command, not a library, are removed with the
+  `main`, `types` and `sideEffects` fields. `require("memvara")` now fails with Node's own
+  `MODULE_NOT_FOUND` error. This was recorded under Python 0.20.0, and reaches npm here.
+- **The sign-in hints name `memvara-mcp login` without `--project NAME`.** The bridge's
+  `--help` text, its sign-in failure message and its README told people to run
+  `memvara-mcp login --project NAME`. The Python CLI no longer needs the project name.
+- **The README links client setup at `memvara.dev/docs/cloud`.** The old
+  `memvara.dev/docs/agents` page moved.
 
 ### Fixed
 
