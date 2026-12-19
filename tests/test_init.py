@@ -327,7 +327,7 @@ def test_help_describes_the_files_rather_than_the_flags(tmp_path) -> None:
 
     body = out.getvalue()
     assert ".mcp.json" in body and "SKILL.md" in body and "CLAUDE.md" in body
-    assert "npm package is a placeholder" in body, "no parity is implied anywhere"
+    assert "has no equivalent of this command" in body, "no parity is implied anywhere"
 
 
 def test_the_short_help_flag_works_too() -> None:

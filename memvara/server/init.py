@@ -27,8 +27,8 @@ Nothing is overwritten silently, every path touched is printed with the verb app
 it, and a rerun is meant to be boring: exit 0 with a column of `kept`. Exit 2 is reserved
 for a command line that was wrong, matching the server's own use of it.
 
-This is the Python package. The npm package is a placeholder that installs nothing, so
-there is no `npx` equivalent of this command and none is implied.
+This is the Python package. The npm package `memvara` is only a stdio bridge to the hosted
+server (`npx memvara`), so it has no equivalent of this command and none is implied.
 """
 
 from __future__ import annotations
@@ -133,7 +133,8 @@ What gets written, relative to --dir (Claude Code shown; --agent picks the layou
                                    (AGENTS.md for --agent cursor and grok)
 
 The other environment variables keep their defaults and `memvara-mcp --help` lists them.
-This is the Python package; the npm package is a placeholder with no equivalent command.
+This is the Python package. The npm package is only a stdio bridge to the hosted server
+(`npx memvara`) and has no equivalent of this command.
 """
 
 _OPTIONS = ("--agent", "--db", "--dir", "--user", "--mode")
