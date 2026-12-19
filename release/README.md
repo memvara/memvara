@@ -93,29 +93,21 @@ python3 release/publish_npm.py --package PATH
 account. This script is the fallback for when Actions cannot run, and it still refuses the two `"private": true` applications — the console and
 the marketing site — rather than letting `npm` produce a vaguer error.
 
-An npm organisation still only reserves `@memvara/*`. The placeholder is what
-claimed the bare name. [`npm/memvara/`](../npm/memvara) is that package:
+An npm organisation still only reserves `@memvara/*`. A placeholder published as 0.0.1
+claimed the bare name. [`npm/memvara/`](../npm/memvara) is that package, which since 0.1.0
+has been the `npx memvara` command, a bridge from a stdio MCP client to the hosted server:
 
 ```bash
 python3 release/publish_npm.py --package npm/memvara --dry-run
 ```
 
-It exports `{implemented: false, notice, python, homepage}`. It has no side effects and
-**does not throw on import** — a placeholder that throws breaks a bundler's module graph
-and turns "you installed the wrong thing" into a build failure several layers from its
-cause. For TypeScript callers the protection is that the type has four properties and no
-methods, so using it as a client — `memvara.recall(...)` — is a compile error (TS2339).
-`implemented` is the literal `false` rather than `boolean` as a secondary signal.
-
-An earlier version of this file claimed that `if (memvara.implemented)` errors because the
-branch narrows to `never`. It does not: TypeScript does not report type-dead branches, and
-`allowUnreachableCode: false` does not change it, being a syntactic check. Checked against
-tsc 5 after publishing, which is the wrong order — the claim was plausible, which is
-exactly the kind that survives unverified.
+It is a command and exports nothing. Until 0.2.0 it also shipped an `index.js` that returned
+an object saying so; that module is gone, and `require("memvara")` now fails with Node's own
+`MODULE_NOT_FOUND` error.
 
 `npm/` is excluded from the Python sdist (`[tool.hatch.build.targets.sdist]` in
 `pyproject.toml`). Hatch ships every top-level directory by default, so without that the
-placeholder would have been bundled inside `pip install memvara`.
+npm package would have been bundled inside `pip install memvara`.
 
 When a JS client for the REST API exists, point `--package` at it and nothing changes.
 

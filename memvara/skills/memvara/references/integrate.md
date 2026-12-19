@@ -66,8 +66,9 @@ inside a FastAPI project does nothing useful for that process.
 
 ## Any language, including JavaScript
 
-There is no npm client. `require("memvara").implemented` is `false`; that
-package exists so the name is ours.
+There is no JavaScript library. The npm package `memvara` is a command:
+`npx memvara` connects an MCP client that only speaks stdio to the hosted
+server. It exports nothing, so `require("memvara")` fails.
 
 Two options:
 
@@ -75,8 +76,8 @@ Two options:
 2. Call the commercial REST API (`/v1`) with a bearer key from the console.
 
 Local stdio (`python3 -m memvara.server`) is the fallback when the store file
-must stay on a machine you run. No `npx`. The npm package does not launch a
-server.
+must stay on a machine you run. `npx memvara` does not give you that: it has
+no store of its own and always connects to a memvara server over HTTP.
 
 ## Hosted vs local vs library, in one line
 

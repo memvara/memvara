@@ -9,6 +9,25 @@ then, the `Store`, `Embedder` and `LLM` protocols may change in a minor release.
 
 ## [Unreleased]
 
+## [0.21.1] — 2026-12-19
+
+This release changes only text: the packaged skill and the help of `memvara-mcp init`. No
+code path, stored format or MCP tool changes, and the local SQLite store stays on schema 17.
+
+### Fixed
+
+- **The packaged skill describes the npm package as it is.** Its integration reference said
+  there is no npm client, that `require("memvara").implemented` is `false`, and that there
+  is no `npx`. The npm package has been the `npx memvara` command since npm 0.1.0: it
+  connects an MCP client that only speaks stdio to the hosted server, and it exports
+  nothing. Both copies of the skill change together, and each of the seven plugin
+  repositories gets the change at its next sync.
+- **`memvara-mcp init --help` no longer calls the npm package a placeholder.** It now says
+  the npm package is a stdio bridge to the hosted server with no equivalent of `init`.
+- **A hook test no longer fails because its date has passed.** It stored a claim expiring
+  on 2026-10-31 through the real store, which refuses an expiry in the past, so it failed
+  on every run after that day. The expiry is now in 2099.
+
 ## [0.21.0] — 2026-10-13
 
 Upgrading notes are in `docs/UPGRADING.md`. The local SQLite store stays on schema 17, so
@@ -585,11 +604,24 @@ tool arguments until they reconnect, so an open editor session does not offer
   interrupt that arrives while it runs a finalizer, and that a second Ctrl-C then ends the
   wait. #441.
 
-## [npm Unreleased]
+## [npm 0.2.0] — 2026-12-19
 
 The npm package versions independently of the Python one and ships on an `npm-v*` tag
-(`docs/RELEASING.md`, *The npm train*). These changes reach `npx memvara` with the next npm
-release, not with the next wheel.
+(`docs/RELEASING.md`, *The npm train*). This is the first npm release since 0.1.1 on
+2026-08-26. It is a minor release because `require("memvara")` stops working; running the
+`memvara` command does not change.
+
+### Changed
+
+- **The package no longer has a `main` module.** The `index.js` and `index.d.ts` that
+  returned an object saying the package is a command, not a library, are removed with the
+  `main`, `types` and `sideEffects` fields. `require("memvara")` now fails with Node's own
+  `MODULE_NOT_FOUND` error. This was recorded under Python 0.20.0, and reaches npm here.
+- **The sign-in hints name `memvara-mcp login` without `--project NAME`.** The bridge's
+  `--help` text, its sign-in failure message and its README told people to run
+  `memvara-mcp login --project NAME`. The Python CLI no longer needs the project name.
+- **The README links client setup at `memvara.dev/docs/cloud`.** The old
+  `memvara.dev/docs/agents` page moved.
 
 ### Fixed
 
