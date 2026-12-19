@@ -1013,9 +1013,9 @@ def test_expires_at_reaches_a_store_that_takes_it_and_is_dropped_otherwise():
 def test_the_installed_library_takes_an_expiry_and_the_proposal_carries_it():
     """The library this checkout ships has `remember(expires_at=...)`, so a proposal with an
     expiry is written with it rather than dropped. Checked against the real library, not a
-    fake: the library takes a `datetime`, and a string there fails inside the store. The expiry is in 2099 because the real store
-    refuses one that has already passed, and a date close to today turns into a failure
-    once it goes by."""
+    fake: the library takes a `datetime`, and a string there fails inside the store. The
+    expiry is in 2099 because the real store refuses one that has already passed, and a
+    date close to today turns into a failure once it goes by."""
     mem = _mem()
     assert write.takes(mem, "expires_at", hosted=False) is True
     done = agentic.apply(mem, _proposals(
