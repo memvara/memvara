@@ -9,6 +9,25 @@ then, the `Store`, `Embedder` and `LLM` protocols may change in a minor release.
 
 ## [Unreleased]
 
+## [0.21.1] — 2026-12-19
+
+This release changes only text: the packaged skill and the help of `memvara-mcp init`. No
+code path, stored format or MCP tool changes, and the local SQLite store stays on schema 17.
+
+### Fixed
+
+- **The packaged skill describes the npm package as it is.** Its integration reference said
+  there is no npm client, that `require("memvara").implemented` is `false`, and that there
+  is no `npx`. The npm package has been the `npx memvara` command since npm 0.1.0: it
+  connects an MCP client that only speaks stdio to the hosted server, and it exports
+  nothing. Both copies of the skill change together, and each of the seven plugin
+  repositories gets the change at its next sync.
+- **`memvara-mcp init --help` no longer calls the npm package a placeholder.** It now says
+  the npm package is a stdio bridge to the hosted server with no equivalent of `init`.
+- **A hook test no longer fails because its date has passed.** It stored a claim expiring
+  on 2026-10-31 through the real store, which refuses an expiry in the past, so it failed
+  on every run after that day. The expiry is now in 2099.
+
 ## [0.21.0] — 2026-10-13
 
 Upgrading notes are in `docs/UPGRADING.md`. The local SQLite store stays on schema 17, so
