@@ -1013,17 +1013,19 @@ def test_expires_at_reaches_a_store_that_takes_it_and_is_dropped_otherwise():
 def test_the_installed_library_takes_an_expiry_and_the_proposal_carries_it():
     """The library this checkout ships has `remember(expires_at=...)`, so a proposal with an
     expiry is written with it rather than dropped. Checked against the real library, not a
-    fake: the library takes a `datetime`, and a string there fails inside the store."""
+    fake: the library takes a `datetime`, and a string there fails inside the store. The expiry is in 2099 because the real store
+    refuses one that has already passed, and a date close to today turns into a failure
+    once it goes by."""
     mem = _mem()
     assert write.takes(mem, "expires_at", hosted=False) is True
     done = agentic.apply(mem, _proposals(
         {"kind": "fact", "subject": "user", "predicate": "timezone",
-         "object": "Europe/Lisbon", "expires_at": "2026-10-31"},
-        turn="User: I'm in Lisbon until 2026-10-31, so use Europe/Lisbon times."),
+         "object": "Europe/Lisbon", "expires_at": "2099-10-31"},
+        turn="User: I'm in Lisbon until 2099-10-31, so use Europe/Lisbon times."),
         turn=TURN, hosted=False)
     assert done.failed == [] and done.notes == [] and done.stored == 1
     claim = mem.history("user", "timezone")[0]
-    assert claim.expires_at == datetime(2026, 10, 31, tzinfo=timezone.utc)
+    assert claim.expires_at == datetime(2099, 10, 31, tzinfo=timezone.utc)
 
 
 def test_a_store_that_cannot_replace_by_id_gets_a_plain_write_and_a_note():
