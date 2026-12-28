@@ -9,6 +9,16 @@ then, the `Store`, `Embedder` and `LLM` protocols may change in a minor release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A hosted write receipt reads `retraction` on each dispute.** `hydrate.receipt`
+  built each `Dispute` without reading `retraction`, so a hosted retraction dispute
+  defaulted to `False` and reported `'London' 0.10 stored beside it` instead of a
+  retraction that did not end the live value. It now reads `retraction` as a boolean
+  with a default of `False` for deployments that omit the key, so the hosted receipt
+  and MCP `_disputed_note` report retraction disputes without claiming a value was
+  stored beside the incumbent. #449.
+
 ## [0.21.1] — 2026-12-19
 
 This release changes only text: the packaged skill and the help of `memvara-mcp init`. No
