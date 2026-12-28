@@ -237,7 +237,10 @@ def receipt(body: dict[str, Any]) -> WriteReceipt:
                           predicate=d["predicate"], incumbent=d["incumbent"],
                           incumbent_confidence=float(d["incumbent_confidence"]),
                           candidate=d["candidate"],
-                          candidate_confidence=float(d["candidate_confidence"]))
+                          candidate_confidence=float(d["candidate_confidence"]),
+                          # `.get`: a deployment older than #449 sends no `retraction`
+                          # key on a dispute, and False is what an absent flag means.
+                          retraction=bool(d.get("retraction", False)))
                   for d in body.get("disputed", ())],
         collapsed=[Collapse(claim_id=c["claim_id"], subject=c["subject"],
                             predicate=c["predicate"], object=c["object"],

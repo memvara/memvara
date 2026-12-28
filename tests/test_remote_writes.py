@@ -573,3 +573,41 @@ def test_a_claim_sent_back_with_an_expiry_carries_it_and_one_without_has_none():
     assert claim.expire_reason == "rental"
     older = hydrate.claim(_memory())
     assert older.expires_at is None and older.expire_reason is None
+
+
+@pytest.mark.parametrize("extra, expected", [
+    ({}, False),
+    ({"retraction": False}, False),
+    ({"retraction": True}, True),
+], ids=["absent", "false", "true"])
+def test_a_hosted_receipt_reads_dispute_retraction_and_defaults_to_false(extra, expected):
+    """#449. A retraction that loses to a stronger value sends `retraction: true` on its
+    dispute. A deployment older than the field sends no key, and False is what an absent
+    flag means."""
+    from memvara.remote import hydrate
+    from memvara.server.tools import _disputed_note
+
+    dispute_body = {
+        "claim_id": "cl_1", "subject": "user", "predicate": "lives_in",
+        "incumbent": "London", "incumbent_confidence": 1.0,
+        "candidate": "London", "candidate_confidence": 0.1,
+        **extra,
+    }
+    receipt = hydrate.receipt(_receipt(disputed=[dispute_body]))
+    (dispute,) = receipt.disputed
+    assert dispute.retraction is expected
+
+    note = _disputed_note(receipt.disputed)
+    if expected:
+        assert repr(dispute) == (
+            "<Dispute user lives_in: 'London' 1.00 kept, retraction 0.10 did not end it>")
+        assert "1 value(s) named by a retraction were not ended" in note
+        assert ("(confidence 1.00, claim_id cl_1) against a retraction "
+                "at confidence 0.10") in note
+        assert "memory_end" in note and "memory_forget" in note
+        assert "stored" not in note
+    else:
+        assert repr(dispute) == (
+            "<Dispute user lives_in: 'London' 1.00 kept, 'London' 0.10 stored beside it>")
+        assert "1 value(s) were stored without replacing what was already there" in note
+        assert "stored 'London' (confidence 0.10) beside it" in note
