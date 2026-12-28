@@ -9,6 +9,19 @@ then, the `Store`, `Embedder` and `LLM` protocols may change in a minor release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`memory_stats` keeps the missing-embedder-record warning for as long as the server
+  runs (#354).** The warning that a store's `<db>.embedder.json` was missing or unreadable
+  goes to standard error, which an MCP client over stdio keeps in a log nobody reads, and
+  it is raised once, because the open writes the record again. `Memvara` now keeps what the
+  open found as `embedder_notice`, and `memory_stats` shows it on an `embedder record:`
+  line: that the record was missing or unreadable, which embedder the new record names,
+  whether it could be written, and that `reembed()` rebuilds the vectors if that embedder
+  did not write them. The line names no path, and a store whose record was in order, a
+  store without vectors and a hosted deployment show nothing new. `ToolContext` gains an
+  optional `embedder_notice` field, so code that builds one is unchanged.
+
 ## [0.21.1] — 2026-12-19
 
 This release changes only text: the packaged skill and the help of `memvara-mcp init`. No

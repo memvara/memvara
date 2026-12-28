@@ -969,6 +969,14 @@ class Memvara:
         # `_check_embedder` after it. `reembed=True` asks to change the embedder, so it
         # skips this. The default embedder that check chooses is kept, so it is chosen once.
         self._chosen_default: Embedder | None = None
+        #: What this open found when it met a store that holds vectors and whose embedder
+        #: record (`<db>.embedder.json`) was missing or unreadable, and wrote the record
+        #: again: one sentence saying so, which embedder the new record names, and that
+        #: `reembed()` rebuilds the vectors if that one is wrong. `None` otherwise. It is
+        #: the `EmbedderChangedWarning` kept for the life of this object, because the MCP
+        #: server usually runs over stdio, where a warning goes to a log nobody reads, and
+        #: `memory_stats` says this instead. It names no path.
+        self.embedder_notice: str | None = None
         self.store = store if store is not None else SQLiteStore(
             path or ":memory:", encryption=encryption, key_env=key_env,
             before_upgrade=(None if reembed
@@ -1345,7 +1353,9 @@ class Memvara:
             # it stops the open before the record names an embedder that may be wrong.
             warnings.warn(self._unrecorded_message(mine, actual, record),
                           EmbedderChangedWarning, stacklevel=3)
-            if not write_fingerprint(self.store, mine):
+            written = write_fingerprint(self.store, mine)
+            self.embedder_notice = self._unrecorded_notice(mine, actual, written)
+            if not written:
                 warnings.warn(
                     f"{self._store_label()}: the record {record} could not be written "
                     "either, so the next open cannot tell whether its embedder wrote the "
@@ -1394,6 +1404,24 @@ class Memvara:
             "rebuild them with this embedder. If this open goes on, the record will name "
             f"{mine}, so the next change of embedder will be noticed."
         )
+
+    @staticmethod
+    def _unrecorded_notice(mine: EmbedderFingerprint, actual: int, written: bool) -> str:
+        """`_unrecorded_message` for a reader who never sees standard error: the same
+        facts as one line, kept as `embedder_notice`.
+
+        It leaves out the store's path and the record's, because `memory_stats` carries
+        it to a model's context and a client's log, and says `<db>.embedder.json` instead.
+        """
+        notice = (
+            "the record of which embedder wrote this store's vectors (<db>.embedder.json) "
+            "was missing or unreadable when the store was opened, so memvara cannot tell "
+            f"whether {mine.name} wrote the {actual}-dimensional vectors it holds. ")
+        notice += (f"The record now names {mine}. " if written else
+                   "The record could not be written again, so the next open cannot tell "
+                   "either, and will warn again. ")
+        return notice + (f"If {mine.name} did not write the vectors, recall returns poor "
+                         "matches, and mem.reembed() rebuilds them with it.")
 
     def _store_label(self) -> str:
         path = getattr(self.store, "path", None)
