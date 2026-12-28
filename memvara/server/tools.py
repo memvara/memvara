@@ -282,6 +282,9 @@ class ToolContext:
     #: own release, so a handler whose words depend on what the engine does reads this;
     #: see `_SLOT_REACH`.
     hosted: bool = False
+    #: Startup notice for a missing or unreadable local embedder record, if any.
+    #: Retained for the life of the MCP server; hosted deployments have no local notice.
+    embedder_notice: str | None = None
 
 
 Handler = Callable[[ToolContext, dict[str, Any]], str]
@@ -2856,6 +2859,7 @@ def _stats(ctx: ToolContext, _args: dict[str, Any]) -> str:
          f"features switched off: {', '.join(sorted(ctx.features_off))}"),
         f"writes: {'disabled — this server is read-only' if ctx.read_only else 'enabled'}",
         *([f"storage: {ctx.storage}"] if ctx.storage else []),
+        *([f"embedder record: {ctx.embedder_notice}"] if ctx.embedder_notice else []),
         f"visible at this scope: {ctx.memory.count()} claim(s)",
         f"tenant {scope.tenant!r}: {counts['live_claims']} live of {counts['claims']} "
         f"claim(s), {counts['episodes']} source turn(s), {counts['embeddings']} embedded",

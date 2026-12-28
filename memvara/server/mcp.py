@@ -178,6 +178,19 @@ def _storage_fact(memory: "Memvara | RemoteMemvara") -> str | None:
             "encrypt it in place.")
 
 
+def _embedder_fact(memory: "Memvara | RemoteMemvara") -> str | None:
+    """What a local `Memvara` kept when it found its embedder record missing or
+    unreadable at open, for `memory_stats` to repeat for as long as this process runs.
+
+    Like `_storage_fact`, this is how a warning stays visible under stdio, where the one
+    the store raised at open goes to a stderr nobody reads. Anything without the
+    attribute, or whose value is not a non-empty string, gives `None`: a hosted
+    deployment keeps its own record, and a third-party store is its author's.
+    """
+    notice = getattr(memory, "embedder_notice", None)
+    return notice if isinstance(notice, str) and notice else None
+
+
 #: Seconds between two expiry sweeps while `serve()` runs. The store also sweeps when it
 #: opens, so a fact can be returned for at most this long after its `expires_at`.
 EXPIRY_INTERVAL = 3600.0
@@ -273,6 +286,7 @@ class MemvaraMCPServer:
             read_only=self.read_only,
             features_off=self.features_off,
             storage=_storage_fact(memory),
+            embedder_notice=_embedder_fact(memory),
             hosted=hosted,
         )
         #: Fixed at startup, because that is when the deployment's answer is known — and
